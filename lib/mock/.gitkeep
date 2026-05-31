@@ -1,0 +1,2 @@
+# Static mock data seeds: logs.ts, users.ts, books.ts, comments.ts, notifications.ts, tags.ts
+# (plus announcements, log_tags, book_tags). Added in task 3.

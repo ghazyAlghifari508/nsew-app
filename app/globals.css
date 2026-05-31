@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/*
+ * NSEW Anti AI Slop design tokens (Requirement 21).
+ *
+ * Limited palette — at most three hues plus one neutral ramp (R21.3):
+ *   - Brand primary  : Indigo  (hue 243) — scholarly "northern night" identity.
+ *   - Supporting accent: Amber  (hue 38) — restrained illumination/gold, used sparingly
+ *                        (charts, highlights); NOT wired to ShadCN `--accent`, which stays
+ *                        neutral so hover/active surfaces never turn garish.
+ *   - Semantic destructive: Crimson (hue 4) — reserved for destructive intent only.
+ *   - Neutral ramp   : Single cool gray anchored at hue 240 (low saturation).
+ *
+ * All values are HSL channels (the Tailwind config wraps each as hsl(var(--token))).
+ * No oklch — incompatible with this Tailwind v3 / ShadCN setup.
+ */
+@layer base {
+  :root {
+    /* Neutral surfaces */
+    --background: 240 20% 99%;
+    --foreground: 240 14% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 14% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 14% 12%;
+
+    /* Brand primary — indigo */
+    --primary: 243 55% 41%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Neutral secondary / muted / accent (accent stays neutral for tasteful hovers) */
+    --secondary: 240 14% 94%;
+    --secondary-foreground: 240 18% 22%;
+    --muted: 240 14% 96%;
+    --muted-foreground: 240 8% 42%;
+    --accent: 240 14% 94%;
+    --accent-foreground: 240 18% 22%;
+
+    /* Semantic destructive — crimson */
+    --destructive: 4 74% 49%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Lines & focus */
+    --border: 240 12% 88%;
+    --input: 240 12% 88%;
+    --ring: 243 55% 41%;
+
+    /*
+     * Graph color-by-log_type (R21.3): four distinguishable colors drawn from the
+     * limited palette — indigo, amber, an indigo tint, and a neutral slate. Crimson
+     * stays reserved for destructive intent, so it is NOT assigned to a log type.
+     *   chart-1 indigo        -> experience
+     *   chart-2 amber          -> insight
+     *   chart-3 periwinkle      -> knowledge (lightness tint of the indigo hue)
+     *   chart-4 slate (neutral) -> question
+     *   chart-5 deep indigo     -> reserve (on-palette)
+     */
+    --chart-1: 243 55% 50%;
+    --chart-2: 38 92% 50%;
+    --chart-3: 243 45% 72%;
+    --chart-4: 240 6% 50%;
+    --chart-5: 243 47% 33%;
+
+    --radius: 0.5rem;
+
+    /* Sidebar — a slightly deeper neutral surface; active item uses brand indigo */
+    --sidebar: 240 18% 97%;
+    --sidebar-foreground: 240 12% 22%;
+    --sidebar-primary: 243 55% 41%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 14% 92%;
+    --sidebar-accent-foreground: 240 18% 22%;
+    --sidebar-border: 240 12% 88%;
+    --sidebar-ring: 243 55% 41%;
+  }
+
+  .dark {
+    /* Neutral surfaces — deep indigo-charcoal ("northern night") */
+    --background: 240 18% 8%;
+    --foreground: 240 14% 95%;
+    --card: 240 16% 11%;
+    --card-foreground: 240 14% 95%;
+    --popover: 240 16% 11%;
+    --popover-foreground: 240 14% 95%;
+
+    /* Brand primary — brighter indigo for contrast on dark surfaces */
+    --primary: 243 70% 68%;
+    --primary-foreground: 240 30% 10%;
+
+    --secondary: 240 12% 18%;
+    --secondary-foreground: 240 14% 95%;
+    --muted: 240 12% 16%;
+    --muted-foreground: 240 8% 64%;
+    --accent: 240 12% 20%;
+    --accent-foreground: 240 14% 95%;
+
+    --destructive: 4 64% 44%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 240 12% 20%;
+    --input: 240 12% 22%;
+    --ring: 243 70% 68%;
+
+    --chart-1: 243 70% 70%;
+    --chart-2: 38 95% 58%;
+    --chart-3: 243 55% 80%;
+    --chart-4: 240 8% 65%;
+    --chart-5: 243 60% 60%;
+
+    --sidebar: 240 18% 10%;
+    --sidebar-foreground: 240 12% 88%;
+    --sidebar-primary: 243 70% 68%;
+    --sidebar-primary-foreground: 240 30% 10%;
+    --sidebar-accent: 240 12% 18%;
+    --sidebar-accent-foreground: 240 14% 95%;
+    --sidebar-border: 240 12% 18%;
+    --sidebar-ring: 243 70% 68%;
+  }
+}
+
+/*
+ * Base layer: disciplined typography scale + mobile-first responsive guards.
+ * - Geist (next/font/local, wired via tailwind fontFamily) is the app sans face.
+ * - Heading scale is intentionally modest: no text-6xl/text-7xl decoration (R21.4).
+ * - Media and long words can never force horizontal scroll from 320px to 1920px (R2.8).
+ */
+@layer base {
+  * {
+    @apply border-border;
+    min-width: 0;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    min-height: 100svh;
+    overflow-wrap: break-word;
+  }
+
+  /* Mobile-first safety: embedded media scales down, never overflowing the viewport */
+  img,
+  svg,
+  video,
+  canvas,
+  audio,
+  iframe,
+  embed,
+  object {
+    max-width: 100%;
+  }
+
+  /* Disciplined heading scale — sensible defaults; components may override per ShadCN */
+  h1 {
+    @apply text-2xl font-semibold tracking-tight;
+  }
+  h2 {
+    @apply text-xl font-semibold tracking-tight;
+  }
+  h3 {
+    @apply text-lg font-semibold;
+  }
+  h4 {
+    @apply text-base font-semibold;
+  }
+}

@@ -1,0 +1,2 @@
+# Authenticated route group: pages here render the navigation chrome (Sidebar/Header).
+# Pages are added in later tasks (dashboard, logs, graph, library, members, notifications, admin, settings).
